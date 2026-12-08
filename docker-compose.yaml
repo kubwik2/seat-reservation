@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: seat-reservation-db
+    environment:
+      POSTGRES_DB: seat_reservation
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:

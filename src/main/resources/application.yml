@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: seat-reservation
+  datasource:
+    url: jdbc:postgresql://localhost:5432/seat_reservation
+    username: app
+    password: secret
+  flyway:
+    enabled: true
