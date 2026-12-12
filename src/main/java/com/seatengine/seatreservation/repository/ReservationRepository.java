@@ -17,17 +17,18 @@ public class ReservationRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    public Optional<ReservationResponse> insertConfirmed(CreateReservationRequest req, Duration holdDuration) {
+    public Optional<ReservationResponse> insertHeld(CreateReservationRequest req, Duration holdDuration, String idempotencyKey) {
         return jdbcClient.sql("""
                         INSERT INTO reservations (
                             trip_id, route_id, train_id, seat_id,
-                            start_stop, end_stop, passenger_name, status,expires_at
+                            start_stop, end_stop, passenger_name, status, expires_at, idempotency_key
                         )
                         SELECT
                             t.id, t.route_id, t.train_id, :seatId,
-                            :startStop, :endStop, :passengerName, 'HELD', NOW() + (:holdSeconds * INTERVAL '1 second')
+                            :startStop, :endStop, :passengerName, 'HELD', NOW() + (:holdSeconds * INTERVAL '1 second'), :idempotencyKey
                         FROM trips t
                         WHERE t.id = :tripId
+                        ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
                         RETURNING id, trip_id, seat_id, start_stop, end_stop,
                                   passenger_name, status, expires_at, created_at
                         """)
@@ -37,6 +38,7 @@ public class ReservationRepository {
                 .param("endStop", req.endStop())
                 .param("passengerName", req.passengerName().trim())
                 .param("holdSeconds", holdDuration.toSeconds())
+                .param("idempotencyKey", idempotencyKey)
                 .query(ReservationResponse.class)
                 .optional();
     }
@@ -90,6 +92,19 @@ public class ReservationRepository {
                           AND expires_at <= NOW()
                         """)
                 .update();
+    }
+
+    public Optional<ReservationResponse> findByIdempotencyKey(String idempotencyKey) {
+        return jdbcClient.sql("""
+                            SELECT id, trip_id, seat_id, start_stop, end_stop,
+                                passenger_name, status, expires_at, created_at
+                                        FROM reservations
+                                        WHERE idempotency_key = :idempotencyKey
+                                        AND idempotency_key IS NOT NULL
+                """)
+                .param("idempotencyKey",idempotencyKey)
+                .query(ReservationResponse.class)
+                .optional();
     }
 
 

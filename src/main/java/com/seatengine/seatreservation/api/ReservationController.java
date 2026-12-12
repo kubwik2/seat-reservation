@@ -1,10 +1,12 @@
 package com.seatengine.seatreservation.api;
 
 import com.seatengine.seatreservation.api.dto.CreateReservationRequest;
+import com.seatengine.seatreservation.api.dto.CreateReservationResult;
 import com.seatengine.seatreservation.api.dto.ReservationResponse;
 import com.seatengine.seatreservation.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -20,8 +22,10 @@ public class ReservationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ReservationResponse createReservation(@Valid @RequestBody CreateReservationRequest request) {
-        return reservationService.createReservation(request);
+    public ReservationResponse createReservation(@Valid @RequestBody CreateReservationRequest request, @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+        CreateReservationResult result = reservationService.createReservation(request, idempotencyKey);
+        HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(result.reservation()).getBody();
     }
 
     @GetMapping("/{id}")
@@ -33,6 +37,7 @@ public class ReservationController {
     public ReservationResponse cancelReservationById(@PathVariable UUID id) {
         return reservationService.cancelReservation(id);
     }
+
     @PostMapping("/{id}/confirm")
     public ReservationResponse confirmReservationById(@PathVariable UUID id) {
         return reservationService.confirmReservation(id);
