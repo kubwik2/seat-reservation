@@ -33,4 +33,8 @@ public class ReservationController {
     public ReservationResponse cancelReservationById(@PathVariable UUID id) {
         return reservationService.cancelReservation(id);
     }
+    @PostMapping("/{id}/confirm")
+    public ReservationResponse confirmReservationById(@PathVariable UUID id) {
+        return reservationService.confirmReservation(id);
+    }
 }

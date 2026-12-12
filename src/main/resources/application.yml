@@ -7,3 +7,9 @@ spring:
     password: secret
   flyway:
     enabled: true
+  app:
+    reservation:
+      hold-duration: 10m
+      expiration-poll-interval: PT30S
+    scheduling:
+      enabled: true
