@@ -78,9 +78,8 @@ public class TripRepository {
                                  WHERE res.trip_id = t.id
                                    AND res.seat_id = s.id
                                    AND res.status IN ('HELD', 'CONFIRMED')
-                                   AND res.start_stop < :toStop
-                                   AND res.end_stop > :fromStop)
-                ORDER BY s.coach_number, length(s.seat_number), s.seat_number
+                                   AND res.segment && int4range(:fromStop, :toStop, '[)')
+                ORDER BY s.coach_number, length(s.seat_number), s.seat_number)
                 """)
                 .param("tripId",tripId)
                 .param("fromStop",fromStop)
