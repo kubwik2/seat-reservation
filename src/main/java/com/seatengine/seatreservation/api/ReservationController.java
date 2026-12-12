@@ -21,11 +21,11 @@ public class ReservationController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ReservationResponse createReservation(@Valid @RequestBody CreateReservationRequest request, @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+
+    public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody CreateReservationRequest request, @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         CreateReservationResult result = reservationService.createReservation(request, idempotencyKey);
         HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(result.reservation()).getBody();
+        return ResponseEntity.status(status).body(result.reservation());
     }
 
     @GetMapping("/{id}")
